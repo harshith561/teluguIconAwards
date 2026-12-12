@@ -513,8 +513,8 @@ export default function NomineeKit() {
                       sponsors={categorySponsors}
                       qrUrl={qrDataUrlState || qrUrl(selectedNominee)}
                       event={{
-                        date: '13 DECEMBER 2026',
-                        venue: 'BANJARA BHAVAN, BANJARA HILLS, HYDERABAD',
+                        date: '8 MARCH 2027',
+                        venue: 'HYDERABAD',
                       }}
                     />
                   </div>
@@ -577,8 +577,8 @@ export default function NomineeKit() {
                       qrUrl={qrDataUrlState || qrUrl(selectedNominee)}
                       format="story"
                       event={{
-                        date: '13 DECEMBER 2026',
-                        venue: 'BANJARA BHAVAN, BANJARA HILLS, HYDERABAD',
+                        date: '8 MARCH 2027',
+                        venue: 'HYDERABAD',
                       }}
                     />
                   </div>

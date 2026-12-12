@@ -147,7 +147,7 @@ export default function SponsorsPage() {
                 { icon: '⭐', t: 'On Every Nominee Page', d: 'Your brand appears on each nominee profile campaigning within that category.' },
                 { icon: '🗳️', t: 'On the Voting Screen', d: 'Voters see your brand at the moment they cast their vote.' },
                 { icon: '📲', t: 'In Social Posts & Campaigns', d: 'Nominee posters, story templates and campaign assets carry your identity.' },
-                { icon: '🎤', t: 'At the Winner Announcement', d: 'Your brand presents the trophy live on the grand night, 13 December 2026.' },
+                { icon: '🎤', t: 'At the Winner Announcement', d: 'Your brand presents the trophy live on the grand night, 8 March 2027.' },
               ].map((s, i) => (
                 <motion.div
                   key={s.t}

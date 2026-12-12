@@ -6,7 +6,7 @@ const FAQS = [
   {
     category: 'general',
     q: 'When is Telugu Icon Digital & Influencer Awards 2026?',
-    a: 'December 13, 2026 at Banjara Bhavan, Banjara Hills, Hyderabad.',
+    a: 'March 8, 2027 at Hyderabad.',
   },
   {
     category: 'general',
@@ -51,7 +51,7 @@ const FAQS = [
   {
     category: 'tickets',
     q: 'What are the two event sessions?',
-    a: 'Session 1 is 10:00 AM – 2:00 PM with complimentary lunch. Session 2 is 3:00 PM – 7:00 PM with complimentary dinner at Banjara Bhavan, Banjara Hills, Hyderabad.',
+    a: 'Session 1 is 10:00 AM – 2:00 PM with complimentary lunch. Session 2 is 3:00 PM – 7:00 PM with complimentary dinner in Hyderabad.',
   },
   {
     category: 'tickets',

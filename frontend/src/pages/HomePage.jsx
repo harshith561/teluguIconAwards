@@ -71,7 +71,7 @@ const ALL_CATEGORIES_DATA = [
 ];
 
 const FAQS = [
-  { q: 'When is Telugu Icon Digital & Influencer Awards 2026?', a: 'December 13, 2026 at Banjara Bhavan, Banjara Hills, Hyderabad.' },
+  { q: 'When is Telugu Icon Digital & Influencer Awards 2026?', a: 'March 8, 2027 at Hyderabad.' },
   { q: 'Is this a cinema or OTT awards event?', a: 'No. The current event is specifically a Digital & Influencer Awards event focused on Telugu creators and digital influence.' },
   { q: 'When do nominations open?', a: 'Self-nominations open November 10, 2026 and close December 5, 2026.' },
   { q: 'Can I nominate someone else?', a: 'No. Only self-nominations are accepted.' },
@@ -90,7 +90,7 @@ const MILESTONES = [
   { target: '2026-12-05T23:59:59+05:30', label: 'NOMINATIONS CLOSE IN', name: 'NOMINATIONS CLOSE · 05 DECEMBER 2026' },
   { target: '2026-12-10T00:00:00+05:30', label: 'PUBLIC VOTE DISPLAY OFF IN', name: 'PUBLIC VOTE DISPLAY OFF · 10 DECEMBER 2026' },
   { target: '2026-12-10T23:59:59+05:30', label: 'VOTING CLOSES IN', name: 'VOTING CLOSES · 10 DECEMBER 2026' },
-  { target: '2026-12-13T10:00:00+05:30', label: 'THE ICONS ARE REVEALED IN', name: 'EVENT DAY · 13 DECEMBER 2026' }
+  { target: '2027-03-08T10:00:00+05:30', label: 'THE ICONS ARE REVEALED IN', name: 'EVENT DAY · 8 MARCH 2027' }
 ];
 
 function pad(n) {
@@ -211,10 +211,10 @@ export default function HomePage() {
 
           <div className="flex justify-center flex-wrap gap-2 mb-6 sm:mb-8">
             <div className="px-2.5 py-1.5 sm:px-4 sm:py-2 border border-[rgba(216,181,107,0.3)] bg-black/20 text-[#f5e7d4] text-[10px] sm:text-xs font-bold tracking-wider rounded">
-              13 DECEMBER 2026
+              8 MARCH 2027
             </div>
             <div className="px-2.5 py-1.5 sm:px-4 sm:py-2 border border-[rgba(216,181,107,0.3)] bg-black/20 text-[#f5e7d4] text-[10px] sm:text-xs font-bold tracking-wider rounded">
-              BANJARA BHAVAN, BANJARA HILLS, HYDERABAD
+              HYDERABAD
             </div>
             <div className="px-2.5 py-1.5 sm:px-4 sm:py-2 border border-[rgba(216,181,107,0.3)] bg-black/20 text-[#f5e7d4] text-[10px] sm:text-xs font-bold tracking-wider rounded">
               TWO SESSIONS
@@ -322,7 +322,7 @@ export default function HomePage() {
               { num: '02', t: 'Get Verified', d: 'Your nomination moves through the official review process.' },
               { num: '03', t: 'Get Your Kit', d: 'Receive your personalised nominee poster, link and QR.' },
               { num: '04', t: 'Campaign & Vote', d: 'Share your page and mobilise your audience.' },
-              { num: '05', t: 'Become an Icon', d: 'Winners are announced live on December 13; final verified results are published transparently after the ceremony.' },
+              { num: '05', t: 'Become an Icon', d: 'Winners are announced live on March 8; final verified results are published transparently after the ceremony.' },
             ].map((st) => (
               <div key={st.num} className="card-preview p-4 sm:p-6 text-center group hover:border-[#d8b56b] transition-all">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-[#d8b56b] text-[#f1d99a] font-black flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:scale-110 transition-transform text-sm sm:text-base">
@@ -630,12 +630,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. OFFICIAL TIMELINE: ROAD TO DECEMBER 13 */}
+      {/* 9. OFFICIAL TIMELINE: ROAD TO MARCH 8 */}
       <section className="py-12 sm:py-20 md:py-24 bg-[#160505]">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <div className="text-[10px] tracking-[3px] sm:tracking-[4px] text-[#d8b56b] font-black uppercase mb-2">Official Timeline</div>
-            <h2 className="section-title text-2xl sm:text-4xl md:text-5xl">The Road to December 13.</h2>
+            <h2 className="section-title text-2xl sm:text-4xl md:text-5xl">The Road to March 8.</h2>
             <p className="text-[#a99888] text-xs sm:text-sm md:text-base">
               Live countdowns below are driven by the official event schedule.
             </p>
@@ -648,7 +648,7 @@ export default function HomePage() {
               { target: '2026-12-05T23:59:59+05:30', date: '05 DEC 2026 · 11:59 PM', t: 'Nominations Close', d: 'New self-nominations stop. Verification and shortlisting continue.' },
               { target: '2026-12-10T00:00:00+05:30', date: '10 DEC 2026', t: 'Public Vote Display Off', d: 'Live vote totals and public rankings are hidden. Voting remains open and the secure backend continues recording valid votes.' },
               { target: '2026-12-10T23:59:59+05:30', date: '10 DEC 2026 · 11:59 PM', t: 'Voting Closes', d: 'Voting stops. Final verification, duplicate checks, suspicious-activity review and vote reconciliation begin.' },
-              { target: '2026-12-13T10:00:00+05:30', date: '13 DEC 2026 · 10:00 AM', t: 'Winners Announced Live', d: 'Winners are announced at Banjara Bhavan, Banjara Hills, Hyderabad. No winner is displayed on the website before the official announcement.' },
+              { target: '2027-03-08T10:00:00+05:30', date: '08 MAR 2027 · 10:00 AM', t: 'Winners Announced Live', d: 'Winners are announced at Hyderabad. No winner is displayed on the website before the official announcement.' },
             ].map((p) => {
               const tm = timelineTimes[p.target] || { d: '00', h: '00', m: '00', s: '00', ended: false };
               return (
@@ -707,9 +707,9 @@ export default function HomePage() {
               </p>
             </div>
             <div className="card-preview p-4 sm:p-6">
-              <h3 className="font-serif-luxury text-[#f1d99a] text-base sm:text-lg font-bold mb-1.5 sm:mb-2">13 DEC · LIVE EVENT</h3>
+              <h3 className="font-serif-luxury text-[#f1d99a] text-base sm:text-lg font-bold mb-1.5 sm:mb-2">08 MAR · LIVE EVENT</h3>
               <p className="text-[#d7c8b8] text-xs leading-relaxed">
-                <strong>Winners Announced.</strong> Winners are revealed on stage at Banjara Bhavan, Banjara Hills, Hyderabad. The website will not publish winners early.
+                <strong>Winners Announced.</strong> Winners are revealed on stage in Hyderabad. The website will not publish winners early.
               </p>
             </div>
             <div className="card-preview p-4 sm:p-6">
@@ -996,7 +996,7 @@ export default function HomePage() {
       <section className="py-12 sm:py-20 md:py-24 bg-gradient-to-r from-[#760000] via-[#4b0000] to-[#760000] text-center px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-[10px] tracking-[3px] sm:tracking-[4px] text-[#f1d99a] font-black uppercase mb-2 sm:mb-3">
-            13 December 2026 · Banjara Bhavan, Banjara Hills, Hyderabad
+            8 March 2027 · Hyderabad
           </div>
           <h2 className="font-serif-luxury text-2xl sm:text-4xl md:text-5xl font-black text-[#fff7e8] leading-tight mb-3 sm:mb-4">
             Creators. Communities. Culture. Influence. Impact.

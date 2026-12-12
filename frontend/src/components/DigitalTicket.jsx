@@ -44,7 +44,7 @@ export default function DigitalTicket({ order, onDismiss }) {
           TELUGU ICON DIGITAL &amp; INFLUENCER AWARDS 2026
         </h3>
         <div className="text-xs font-semibold mt-1">
-          13 December 2026 • Banjara Bhavan, Banjara Hills, Hyderabad
+          8 March 2027 • Hyderabad
         </div>
       </div>
 
