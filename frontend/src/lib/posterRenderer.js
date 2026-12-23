@@ -1481,7 +1481,7 @@ export const buildPoster = async (nominee, options = {}) => {
   const footerW = Math.min(maxContentW, 560 * scale);
   const footerX = cx - footerW / 2;
 
-  const eventDate = (options.event?.date || '8 MARCH 2027').toUpperCase();
+  const eventDate = (options.event?.date || '11 APRIL 2027').toUpperCase();
   const eventVenue = (options.event?.venue || 'HYDERABAD').toUpperCase();
   const eventBannerText = `📅  ${eventDate}   |   📍  ${eventVenue}`;
 
@@ -1575,6 +1575,7 @@ export const buildCampaignKitZip = async ({
   posterBlob: directPosterBlob,
   storyBlob: directStoryBlob,
   qrDataUrl,
+  event,
 }) => {
   const zip = new JSZip();
   const slug = nominee.slug || `nominee-${nominee.id}`;
@@ -1626,7 +1627,7 @@ export const buildCampaignKitZip = async ({
     ...nominee,
     category_name: category?.name || nominee.category_name,
   };
-  const guideText = generateCampaignGuideText(fullNominee, category, sponsors);
+  const guideText = generateCampaignGuideText(fullNominee, category, sponsors, event);
   zip.file(`${prefix}-Campaign-Guide-And-Captions.txt`, guideText);
 
   // Generate ZIP Blob
@@ -1643,7 +1644,7 @@ export const buildCampaignKitZip = async ({
 };
 
 // ── Plain text campaign guide content ─────────────────────────────────────
-const generateCampaignGuideText = (nominee, category, sponsors) => {
+const generateCampaignGuideText = (nominee, category, sponsors, event) => {
   const voteLink = voteUrl(nominee);
   const pageLink = nomineeUrl(nominee);
   const categoryTitle = category?.name || nominee.category_name || 'Creator';
@@ -1670,8 +1671,8 @@ ${sponsorInfo}
 
 EVENT DETAILS:
 Event:  Telugu Icon Digital & Influencer Awards 2026
-Date:   8 March 2027
-Venue:  Hyderabad
+Date:   ${event?.date || '11 April 2027'}
+Venue:  ${event?.venue || 'Hyderabad'}
 Voting: 100% Public, Mobile OTP Verified (Anti-Bot Protected)
 
 ------------------------------------------------------------------------

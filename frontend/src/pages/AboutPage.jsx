@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
+import { useEventDates } from '../lib/eventDates';
 
 const VALUES = [
   { icon: '🌟', title: 'Celebrate Talent', desc: 'Honoring the creators who shape Telugu digital culture with their art, humor, and dedication.' },
@@ -34,7 +35,7 @@ const FAQS = [
   },
   {
     q: 'When and where is the Telugu Icon Awards Ceremony?',
-    a: 'The Telugu Icon Digital & Influencer Awards 2026 takes place on 8 March 2027 in Hyderabad. Session 1 runs from 10:00 AM to 2:00 PM (with Complimentary Lunch) and Session 2 from 3:00 PM to 7:00 PM (with Complimentary Dinner), organized and presented by Pracharam Media.',
+    a: 'The Telugu Icon Digital & Influencer Awards 2026 takes place on 11 April 2027 in Hyderabad. Session 1 runs from 10:00 AM to 2:00 PM (with Complimentary Lunch) and Session 2 from 3:00 PM to 7:00 PM (with Complimentary Dinner), organized and presented by Pracharam Media.',
   },
   {
     q: 'How can I sponsor or partner with the awards?',
@@ -43,6 +44,7 @@ const FAQS = [
 ];
 
 export default function AboutPage() {
+  const { fmt, venue } = useEventDates();
   const [open, setOpen] = useState(0);
 
   return (
@@ -164,7 +166,11 @@ export default function AboutPage() {
             <h2 className="section-title">Frequently Asked Questions</h2>
           </div>
           <div className="space-y-3">
-            {FAQS.map((f, i) => (
+            {FAQS.map((f, i) => {
+              const answer = f.q === 'When and where is the Telugu Icon Awards Ceremony?'
+                ? `The Telugu Icon Digital & Influencer Awards 2026 takes place on ${fmt.eventDmyLong} in ${venue}. Session 1 runs from 10:00 AM to 2:00 PM (with Complimentary Lunch) and Session 2 from 3:00 PM to 7:00 PM (with Complimentary Dinner), organized and presented by Pracharam Media.`
+                : f.a;
+              return (
               <div key={f.q} className="glass-card overflow-hidden">
                 <button
                   onClick={() => setOpen(open === i ? -1 : i)}
@@ -174,10 +180,11 @@ export default function AboutPage() {
                   <span className={`text-champagne-400 transition-transform duration-300 shrink-0 ${open === i ? 'rotate-45' : ''}`}>+</span>
                 </button>
                 {open === i && (
-                  <div className="px-5 pb-5 text-white/55 text-sm leading-relaxed">{f.a}</div>
+                  <div className="px-5 pb-5 text-white/55 text-sm leading-relaxed">{answer}</div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

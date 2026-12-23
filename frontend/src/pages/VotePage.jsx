@@ -4,8 +4,10 @@ import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 import OtpVote from '../components/OtpVote';
 import { api, getAssetUrl } from '../api';
+import { useEventDates } from '../lib/eventDates';
 
 export default function VotePage() {
+  const { fmt } = useEventDates();
   const [searchParams] = useSearchParams();
   const [categories, setCategories] = useState([]);
   const [nominees, setNominees] = useState([]);
@@ -66,12 +68,12 @@ export default function VotePage() {
       <section className="relative py-12 sm:py-20 bg-hero-gradient overflow-hidden px-3 sm:px-4">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_0%,#0a0a0a_100%)]" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <p className="section-subtitle">15 November – 10 December 2026</p>
+          <p className="section-subtitle">{fmt.voteRangeLong}</p>
           <h1 className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4">
             <span className="gold-text">Every Vote Counts.</span> <span className="text-white">Every Vote Is Visible.</span>
           </h1>
           <p className="text-white/60 max-w-2xl mx-auto text-xs sm:text-base leading-relaxed">
-            Public voting opens November 15 and closes December 10 at 11:59 PM. Verified vote counts are publicly displayed through December 9. From December 10, public totals are hidden while voting continues securely.
+            Public voting opens {fmt.voteOpenMdyShort} and closes {fmt.voteCloseMdyShort} at {fmt.voteCloseTime}. Verified vote counts are publicly displayed through {fmt.voteLastVisibleMdyShort}. From {fmt.voteOffMdyShort}, public totals are hidden while voting continues securely.
           </p>
         </div>
       </section>

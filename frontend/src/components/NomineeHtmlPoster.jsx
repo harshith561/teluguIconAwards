@@ -57,7 +57,7 @@ export const NomineeHtmlPoster = forwardRef(({
   const categoryName = (category?.name || nominee?.category_name || 'Telugu YouTuber of the Year').toUpperCase();
   const photoUrl = nominee?.photo_url ? getAssetUrl(nominee.photo_url) : null;
 
-  const eventDate = (event?.date || '8 MARCH 2027').toUpperCase();
+  const eventDate = (event?.date || '11 APRIL 2027').toUpperCase();
   const eventVenue = (event?.venue || 'HYDERABAD').toUpperCase();
 
   // Filter eligible active sponsors with valid logos

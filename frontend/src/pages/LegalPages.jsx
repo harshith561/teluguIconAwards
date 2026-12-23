@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import PageTransition from '../components/PageTransition';
+import { useEventDates } from '../lib/eventDates';
 
 const LEGAL_DOCS = {
   terms: {
@@ -13,7 +14,7 @@ const LEGAL_DOCS = {
       },
       {
         heading: '2. Award Ceremony Details',
-        content: `Telugu Icon Digital & Influencer Awards 2026 is scheduled to be held on 8 March 2027, in Hyderabad across two distinct sessions:
+        content: `Telugu Icon Digital & Influencer Awards 2026 is scheduled to be held on 11 April 2027, in Hyderabad across two distinct sessions:
 • Session 1 (10:00 AM – 2:00 PM): Digital Creators & Emerging Voices (Complimentary Lunch Included)
 • Session 2 (3:00 PM – 7:00 PM): Mega Influencers, Celebrity Icons & Grand Finale (Complimentary Dinner Included)
 The organizers reserve the right to modify the schedule or session timings if required due to operational exigencies.`,
@@ -189,7 +190,7 @@ Seating within designated zones is on a first-come, first-served basis.`,
     sections: [
       {
         heading: '1. Event Recording Notice',
-        content: `By entering the venue on 8 March 2027, all attendees, nominees, and guests grant Telugu Icon Awards the irrevocable right to photograph, film, and broadcast their likeness in official event livestreams, aftermovies, promotional reels, and archival television broadcasts without compensation.`,
+        content: `By entering the venue on 11 April 2027, all attendees, nominees, and guests grant Telugu Icon Awards the irrevocable right to photograph, film, and broadcast their likeness in official event livestreams, aftermovies, promotional reels, and archival television broadcasts without compensation.`,
       },
       {
         heading: '2. Creator Clipping Guidelines',
@@ -228,9 +229,15 @@ const DOC_LINKS = [
 ];
 
 export default function LegalPages() {
+  const { fmt, venue } = useEventDates();
   const { slug } = useParams();
   const currentSlug = slug && LEGAL_DOCS[slug] ? slug : 'terms';
   const doc = LEGAL_DOCS[currentSlug];
+
+  const renderContent = (text) =>
+    String(text || '')
+      .replaceAll('11 April 2027', fmt.eventDmyLong)
+      .replaceAll('in Hyderabad', `in ${venue}`);
 
   return (
     <PageTransition>
@@ -311,7 +318,7 @@ export default function LegalPages() {
                       {section.heading}
                     </h3>
                     <p className="text-white/70 text-sm md:text-base leading-relaxed whitespace-pre-line">
-                      {section.content}
+                      {renderContent(section.content)}
                     </p>
                   </div>
                 ))}

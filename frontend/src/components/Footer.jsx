@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { useEventDates } from '../lib/eventDates';
 
 export default function Footer() {
+  const { fmt, venue } = useEventDates();
   return (
     <footer className="border-t border-[rgba(216,181,107,0.25)] bg-[#0b0303] text-white/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
@@ -27,7 +29,7 @@ export default function Footer() {
             </p>
 
             <div className="p-3.5 rounded-xl bg-[#160505] border border-[rgba(216,181,107,0.25)] text-xs text-[#cdbda9] space-y-1">
-              <div className="text-[#f1d99a] font-bold">📅 8 March 2027 · Hyderabad</div>
+              <div className="text-[#f1d99a] font-bold">📅 {fmt.eventDmyLong} · {venue}</div>
               {/* <div className="text-[11px] text-[#a99888]">
                 Session 1: 10:00 AM – 2:00 PM (Complimentary Lunch)<br />
                 Session 2: 3:00 PM – 7:00 PM (Complimentary Dinner)

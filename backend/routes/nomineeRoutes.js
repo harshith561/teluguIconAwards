@@ -162,6 +162,32 @@ router.get('/:id/poster-data', async (req, res) => {
       }
     });
 
+    let eventDateLabel = '11 April 2027';
+    let eventVenueLabel = 'Hyderabad';
+    try {
+      const [settingRows] = await pool.query(
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('event_date', 'event_venue')"
+      );
+      const sm = {};
+      for (const s of settingRows) sm[s.setting_key] = s.setting_value;
+      if (sm.event_venue) eventVenueLabel = sm.event_venue;
+      if (sm.event_date) {
+        const rawDate = String(sm.event_date).trim();
+        const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(rawDate)
+          ? rawDate.replace(' ', 'T') + (rawDate.length === 16 ? ':00' : '') + '+05:30'
+          : (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(rawDate) ? rawDate + ':00+05:30' : rawDate);
+        const parsed = new Date(normalized);
+        if (!Number.isNaN(parsed.getTime())) {
+          eventDateLabel = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }).format(parsed);
+        }
+      }
+    } catch (_) {}
+
     res.json({
       nominee: {
         id: nominee.id,
@@ -189,8 +215,8 @@ router.get('/:id/poster-data', async (req, res) => {
         short_name: 'Telugu Icon Awards 2026',
         brand_title: 'TELUGU ICON',
         brand_subtitle: 'DIGITAL & INFLUENCER AWARDS 2026',
-        date: '8 March 2027',
-        venue: 'Hyderabad',
+        date: eventDateLabel,
+        venue: eventVenueLabel,
         organizer: 'Presented by Pracharam Media',
         hashtags: '#TeluguIconAwards2026 #TIA2026',
       },

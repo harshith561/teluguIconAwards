@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useEventDates } from '../lib/eventDates';
 
 const CORE_LINKS = [
   { label: 'Home', path: '/' },
@@ -23,6 +24,7 @@ const EXPLORE_LINKS = [
 ];
 
 export default function Navbar() {
+  const { fmt, venue } = useEventDates();
   const [isOpen, setIsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const exploreRef = useRef(null);
@@ -73,7 +75,7 @@ export default function Navbar() {
       <div className="fixed top-0 left-0 right-0 z-50 bg-[#0d0303] border-b border-[rgba(216,181,107,0.25)] text-[10px] sm:text-[11px] text-[#cdbda9] py-1 sm:py-1.5 px-2 sm:px-4 tracking-wider">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-0.5 sm:gap-1 font-semibold text-center sm:text-left">
           <span className="text-[#a99888] tracking-[0.12em] sm:tracking-[0.15em] text-[9px] sm:text-[10px]">PRACHARAM MEDIA PRESENTS</span>
-          <span className="text-[#f1d99a] tracking-wide text-[10px] sm:text-[11px]">8 MARCH 2027 · HYDERABAD</span>
+          <span className="text-[#f1d99a] tracking-wide text-[10px] sm:text-[11px]">{fmt.eventDmyUpper} · {venue.toUpperCase()}</span>
         </div>
       </div>
 
@@ -316,8 +318,8 @@ export default function Navbar() {
               </div>
 
               <div className="pt-6 mt-auto border-t border-white/10 text-center text-[11px] text-white/40 shrink-0">
-                8 March 2027<br />
-                <span className="text-champagne-400/70">Hyderabad</span>
+                {fmt.eventDmyLong}<br />
+                <span className="text-champagne-400/70">{venue}</span>
               </div>
             </motion.div>
           </motion.div>

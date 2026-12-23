@@ -29,7 +29,7 @@ async function run() {
   // Update settings
   const settingsToUpdate = [
     ['event_name', 'Telugu Icon Digital & Influencer Awards 2026'],
-    ['event_date', '2027-03-08 10:00:00'],
+    ['event_date', '2027-04-11 10:00:00'],
     ['event_venue', 'Hyderabad'],
     ['contact_address', 'Hyderabad, Telangana'],
     ['hero_headline', 'Telugu Icon'],

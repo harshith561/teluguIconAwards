@@ -1354,15 +1354,41 @@ router.get('/settings', async (req, res) => {
   }
 });
 
+const EVENT_DATE_SETTING_KEYS = new Set([
+  'nominations_open_date',
+  'voting_open_date',
+  'vote_display_off_date',
+  'nominations_close_date',
+  'voting_close_date',
+  'event_date',
+]);
+
+function isValidEventDateInput(value) {
+  const s = String(value || '').trim();
+  if (!s) return false;
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(s)
+    ? s.replace(' ', 'T') + (s.length === 16 ? ':00' : '') + '+05:30'
+    : (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s) ? s + ':00+05:30' : s);
+  const parsed = new Date(normalized);
+  return !Number.isNaN(parsed.getTime());
+}
+
 router.put('/settings', async (req, res) => {
   try {
-    const settings = req.body;
+    const settings = req.body || {};
     for (const [key, value] of Object.entries(settings)) {
+      if (value === undefined || value === null) continue;
+      if (EVENT_DATE_SETTING_KEYS.has(key) && !isValidEventDateInput(value)) {
+        return res.status(400).json({ message: `Invalid date format for ${key}` });
+      }
+      const groupName = EVENT_DATE_SETTING_KEYS.has(key) || key === 'event_venue' || key === 'event_phase' ? 'event' : 'general';
       await pool.query(
-        'INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
-        [key, String(value)]
+        'INSERT INTO settings (setting_key, setting_value, group_name) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), group_name = VALUES(group_name)',
+        [key, String(value), groupName]
       );
     }
+    invalidate('settings:');
+    invalidate('nominee:');
     res.json({ message: 'Settings updated' });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -1718,6 +1744,7 @@ router.put('/event-phase', async (req, res) => {
        ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
       [phase]
     );
+    invalidate('settings:');
     res.json({ message: `Event phase switched to ${phase}`, phase });
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -15,8 +15,10 @@ import {
 import { createPosterFilename } from '../lib/posterRenderer';
 import { exportHtmlPosterToBlob, downloadHtmlPoster } from '../lib/htmlPosterExporter';
 import NomineeHtmlPoster from '../components/NomineeHtmlPoster';
+import { useEventDates } from '../lib/eventDates';
 
 export default function PosterPage() {
+  const { fmt, venue } = useEventDates();
   const [searchParams, setSearchParams] = useSearchParams();
   const { id: paramId } = useParams();
 
@@ -568,8 +570,8 @@ export default function PosterPage() {
                     qrUrl={qrCodeDataUrl || (selectedNominee ? qrUrl(selectedNominee) : null)}
                     format={format}
                     event={{
-                      date: '8 MARCH 2027',
-                      venue: 'HYDERABAD',
+                      date: fmt.eventDmyUpper,
+                      venue: venue.toUpperCase(),
                     }}
                   />
                 </div>

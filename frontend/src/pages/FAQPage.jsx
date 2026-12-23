@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
+import { useEventDates } from '../lib/eventDates';
 
 const FAQS = [
   {
     category: 'general',
     q: 'When is Telugu Icon Digital & Influencer Awards 2026?',
-    a: 'March 8, 2027 at Hyderabad.',
+    a: 'April 11, 2027 at Hyderabad.',
   },
   {
     category: 'general',
@@ -16,7 +17,7 @@ const FAQS = [
   {
     category: 'nominations',
     q: 'When do self-nominations open and close?',
-    a: 'Self-nominations open November 10, 2026 and close December 5, 2026 at 11:59 PM.',
+    a: 'Self-nominations open December 25, 2026 and close April 5, 2027 at 11:59 PM.',
   },
   {
     category: 'nominations',
@@ -36,12 +37,12 @@ const FAQS = [
   {
     category: 'voting',
     q: 'When does public voting open and close?',
-    a: 'Public voting opens November 15, 2026 and closes December 10, 2026 at 11:59 PM.',
+    a: 'Public voting opens February 1, 2027 and closes April 9, 2027 at 11:59 PM.',
   },
   {
     category: 'voting',
     q: 'Will vote counts be visible publicly?',
-    a: 'Yes. Verified public vote counts and category positions will be displayed during the voting period through December 9. From December 10, public vote totals and rankings are hidden while voting continues securely until December 10.',
+    a: 'Yes. Verified public vote counts and category positions will be displayed during the voting period through April 2. From April 3, public vote totals and rankings are hidden while voting continues securely until April 9.',
   },
   {
     category: 'voting',
@@ -81,11 +82,31 @@ const CATEGORIES = [
 ];
 
 export default function FAQPage() {
+  const { fmt, venue } = useEventDates();
   const [activeCategory, setActiveCategory] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [openIdx, setOpenIdx] = useState(null);
 
-  const filteredFaqs = FAQS.filter((faq) => {
+  const dynamicFaqs = FAQS.map((faq) => {
+    if (faq.q === 'When is Telugu Icon Digital & Influencer Awards 2026?') {
+      return { ...faq, a: `${fmt.eventMdyLong} at ${venue}.` };
+    }
+    if (faq.q === 'When do self-nominations open and close?') {
+      return { ...faq, a: `Self-nominations open ${fmt.nomOpenMdyLong} and close ${fmt.nomCloseMdyLong} at ${fmt.nomCloseTime}.` };
+    }
+    if (faq.q === 'When does public voting open and close?') {
+      return { ...faq, a: `Public voting opens ${fmt.voteOpenMdyLong} and closes ${fmt.voteCloseMdyLong} at ${fmt.voteCloseTime}.` };
+    }
+    if (faq.q === 'Will vote counts be visible publicly?') {
+      return {
+        ...faq,
+        a: `Yes. Verified public vote counts and category positions will be displayed during the voting period through ${fmt.voteLastVisibleMdyShort}. From ${fmt.voteOffMdyShort}, public vote totals and rankings are hidden while voting continues securely until ${fmt.voteCloseMdyShort}.`,
+      };
+    }
+    return faq;
+  });
+
+  const filteredFaqs = dynamicFaqs.filter((faq) => {
     const matchesCat = !activeCategory || faq.category === activeCategory;
     const matchesSearch = !searchTerm ||
       faq.q.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -96,7 +117,7 @@ export default function FAQPage() {
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQS.map((faq) => ({
+    mainEntity: dynamicFaqs.map((faq) => ({
       '@type': 'Question',
       name: faq.q,
       acceptedAnswer: {

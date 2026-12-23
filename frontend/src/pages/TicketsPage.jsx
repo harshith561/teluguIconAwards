@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 // import QrBlock from '../components/QrBlock'; // (used in Step 4 ticket confirmation)
 import { api } from '../api';
+import { useEventDates } from '../lib/eventDates';
 
 export const EXTERNAL_BOOKING_URL = 'https://funzippy.com/revent/the-telugu-digital-creator-celebration/cRVAJfAwrS8';
 
@@ -22,6 +23,7 @@ const AVAIL_CONFIG = {
 // const STEPS = ['Select Session', 'Select Ticket', 'Your Details', 'Confirm & Pay', 'Your Ticket'];
 
 export default function TicketsPage() {
+  const { fmt, venue } = useEventDates();
   const [tickets, setTickets] = useState([]);
   const [selectedSession, setSelectedSession] = useState(() => {
     try {
@@ -136,7 +138,7 @@ export default function TicketsPage() {
       doc.text('Digital & Influencer Awards 2026', PAGE_W / 2, 21.5, { align: 'center' });
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.5);
-      doc.text('8 March 2027  |  Hyderabad', PAGE_W / 2, 26.5, { align: 'center' });
+      doc.text(`${fmt.eventDmyLong}  |  ${venue}`, PAGE_W / 2, 26.5, { align: 'center' });
 
       const qrPng = await buildQrPng();
       const QR_SIZE = 62;
@@ -172,7 +174,7 @@ export default function TicketsPage() {
         ['Session', toPdfText(`Session ${order.session} - ${s.time}`), 'helvetica', ...INK],
         ['Ticket', toPdfText(`${TIER_LABELS[order.tier] || order.tier}${order.quantity > 1 ? ` (${order.quantity} persons)` : ''}`), 'helvetica', ...INK],
         ['Food', toPdfText(s.food), 'helvetica', ...INK],
-        ['Date', '8 March 2027', 'helvetica', ...INK],
+        ['Date', fmt.eventDmyLong, 'helvetica', ...INK],
         ['Venue', 'Hyderabad', 'helvetica', ...INK],
       ];
 
@@ -230,7 +232,7 @@ export default function TicketsPage() {
       <section className="relative py-12 sm:py-20 bg-hero-gradient overflow-hidden px-3 sm:px-4">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_0%,#0a0a0a_100%)]" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <p className="section-subtitle">8 March 2027 · Hyderabad</p>
+          <p className="section-subtitle">{fmt.eventDmyLong} · {venue}</p>
           <h1 className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-3 sm:mb-4">
             <span className="gold-text">Book Your</span> <span className="text-white">Tickets</span>
           </h1>
@@ -540,7 +542,7 @@ export default function TicketsPage() {
                   <div className="flex justify-between"><span className="text-white/50">Session</span><span className="text-white">Session {order.session} · {SESSION_LABELS[order.session].time}</span></div>
                   <div className="flex justify-between"><span className="text-white/50">Ticket</span><span className="text-white">{TIER_LABELS[order.tier]}</span></div>
                   <div className="flex justify-between"><span className="text-white/50">Food</span><span className="text-white">{SESSION_LABELS[order.session].food}</span></div>
-                  <div className="flex justify-between"><span className="text-white/50">Date</span><span className="text-white">8 March 2027</span></div>
+                  <div className="flex justify-between"><span className="text-white/50">Date</span><span className="text-white">{fmt.eventDmyLong}</span></div>
                   <div className="flex justify-between"><span className="text-white/50">Venue</span><span className="text-white">Hyderabad</span></div>
                 </div>
               </div>

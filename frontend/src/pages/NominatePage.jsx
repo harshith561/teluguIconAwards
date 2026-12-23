@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import PageTransition from '../components/PageTransition';
 import { api } from '../api';
+import { useEventDates } from '../lib/eventDates';
 
 const STEPS = ['Categories (Up to 3)', 'Creator Details', 'Digital Presence', 'Your Story', 'Review & Submit'];
 
@@ -26,6 +27,7 @@ const BASE_FORM = {
 };
 
 export default function NominatePage() {
+  const { fmt } = useEventDates();
   const [step, setStep] = useState(0);
   const [categories, setCategories] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState([]);
@@ -244,7 +246,7 @@ export default function NominatePage() {
       <section className="relative py-12 sm:py-20 bg-gradient-to-br from-[#330000] via-[#820000] to-[#3d0000] text-center overflow-hidden px-3 sm:px-4">
         <div className="relative max-w-3xl mx-auto">
           <div className="text-[10px] tracking-[3px] sm:tracking-[4px] text-[#f1d99a] font-black uppercase mb-2">
-            10 NOVEMBER 2026 – 05 DECEMBER 2026
+            {fmt.nomRangeUpper}
           </div>
           <h1 className="font-serif-luxury text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#fff7e8] mb-3 sm:mb-4">
             Own Your Story. <span className="text-[#f1d99a]">Self-Nominate.</span>

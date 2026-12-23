@@ -1,10 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { api, getAssetUrl, clearApiCache } from '../../api';
 import ImageUploader from '../../components/ImageUploader';
 import QrBlock from '../../components/QrBlock';
 import { getSiteUrl, downloadQrPng, qrUrl, voteUrl, nomineeUrl, whatsappShareUrl } from '../../lib/nomineeCampaign';
 import SponsorsTab from './SponsorsTab';
+import {
+  DEFAULT_EVENT_DATES,
+  toDatetimeLocal,
+  toIstIso,
+  toMysqlDatetime,
+  useEventDates,
+  buildEventDatesModel,
+} from '../../lib/eventDates';
 const TABS = [
   { key: '', label: 'Dashboard', icon: '📊' },
   { key: 'nominations', label: 'Nominations', icon: '📝' },
@@ -1998,23 +2006,138 @@ function VotesTab() {
 
 function SettingsTab() {
   const [settings, setSettings] = useState({});
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [settingsError, setSettingsError] = useState(null);
   const [message, setMessage] = useState(null);
+  const [dateStatus, setDateStatus] = useState(null);
+  const [dirtyDates, setDirtyDates] = useState(false);
+  const msgTimerRef = useRef(null);
+
+  const { refresh: refreshEventDates } = useEventDates();
+
+  const flashMessage = (msg, ms = 4000) => {
+    if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+    setMessage(msg);
+    msgTimerRef.current = setTimeout(() => setMessage(null), ms);
+  };
 
   useEffect(() => {
-    api.get('/settings').then((data) => {
-      if (Array.isArray(data)) {
-        const obj = {};
-        data.forEach((s) => { obj[s.setting_key] = s.setting_value; });
-        setSettings(obj);
-      }
-    }).catch(() => { });
+    let active = true;
+    api.get('/admin/settings', { force: true })
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data)) {
+          const obj = {};
+          data.forEach((s) => { obj[s.setting_key] = s.setting_value; });
+          setSettings(obj);
+          setSettingsLoaded(true);
+        } else {
+          setSettingsError(data?.message || 'Could not load current settings.');
+        }
+      })
+      .catch((err) => {
+        if (active) setSettingsError(err.message || 'Could not load current settings.');
+      });
+    return () => {
+      active = false;
+      if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+    };
   }, []);
 
+  const [dateSaving, setDateSaving] = useState(false);
+
+  const scheduleFields = [
+    { key: 'nominations_open_date', label: 'Nominations Open', seconds: '00', storage: 'iso', hint: 'Self-nomination forms open' },
+    { key: 'voting_open_date', label: 'Voting Opens', seconds: '00', storage: 'iso', hint: 'Public voting starts' },
+    { key: 'vote_display_off_date', label: 'Public Vote Display Off', seconds: '00', storage: 'iso', hint: 'Live counts hidden from this day' },
+    { key: 'nominations_close_date', label: 'Nominations Close', seconds: '59', storage: 'iso', hint: 'New self-nominations stop' },
+    { key: 'voting_close_date', label: 'Voting Closes', seconds: '59', storage: 'iso', hint: 'Voting locks for final audit' },
+    { key: 'event_date', label: 'Winners Announced / Event Day', seconds: '00', storage: 'mysql', hint: 'Ceremony date & start time (IST)' },
+  ];
+
+  const schedulePreview = buildEventDatesModel({
+    ...DEFAULT_EVENT_DATES,
+    ...settings,
+  });
+
+  const scheduleWarnings = [];
+  if (schedulePreview.dates.votingOpen < schedulePreview.dates.nominationsOpen) {
+    scheduleWarnings.push('Voting Opens is set earlier than Nominations Open.');
+  }
+  if (schedulePreview.dates.voteDisplayOff < schedulePreview.dates.nominationsClose) {
+    scheduleWarnings.push(
+      `Public Vote Display Off (${schedulePreview.fmt.voteOffDmShortUpper}) is before Nominations Close (${schedulePreview.fmt.nomCloseDmShortUpper}).`
+    );
+  }
+  if (schedulePreview.dates.votingClose < schedulePreview.dates.voteDisplayOff) {
+    scheduleWarnings.push('Voting Closes is set earlier than Public Vote Display Off.');
+  }
+  if (schedulePreview.dates.votingClose < schedulePreview.dates.votingOpen) {
+    scheduleWarnings.push('Voting Closes is set earlier than Voting Opens.');
+  }
+  if (schedulePreview.dates.eventDay < schedulePreview.dates.votingClose) {
+    scheduleWarnings.push('Event Day is set earlier than Voting Closes.');
+  }
+
+  const updateDate = (field, localValue) => {
+    if (!localValue) return;
+    const formatted = field.storage === 'mysql'
+      ? toMysqlDatetime(localValue, field.seconds)
+      : toIstIso(localValue, field.seconds);
+    setSettings((prev) => ({ ...prev, [field.key]: formatted }));
+    setDirtyDates(true);
+    setDateStatus(null);
+  };
+
+  const resetScheduleToDefaults = () => {
+    setSettings((prev) => ({ ...prev, ...DEFAULT_EVENT_DATES }));
+    setDirtyDates(true);
+    setDateStatus({ type: 'info', text: 'Default dates loaded — click Save Event Dates to apply.' });
+  };
+
+  const buildDatePayload = () => ({
+    nominations_open_date: settings.nominations_open_date || DEFAULT_EVENT_DATES.nominations_open_date,
+    voting_open_date: settings.voting_open_date || DEFAULT_EVENT_DATES.voting_open_date,
+    vote_display_off_date: settings.vote_display_off_date || DEFAULT_EVENT_DATES.vote_display_off_date,
+    nominations_close_date: settings.nominations_close_date || DEFAULT_EVENT_DATES.nominations_close_date,
+    voting_close_date: settings.voting_close_date || DEFAULT_EVENT_DATES.voting_close_date,
+    event_date: settings.event_date || DEFAULT_EVENT_DATES.event_date,
+  });
+
+  const saveSchedule = async () => {
+    if (!settingsLoaded) return;
+    setDateSaving(true);
+    setDateStatus(null);
+    try {
+      const payload = buildDatePayload();
+      const res = await api.put('/admin/settings', payload);
+      clearApiCache('/settings');
+      await refreshEventDates();
+      if (res.ok === false) {
+        const msg = res.message || 'Failed to save event schedule';
+        setDateStatus({ type: 'error', text: msg });
+        flashMessage({ type: 'error', text: msg });
+      } else {
+        setDirtyDates(false);
+        const msg = 'Official event dates saved & updated live!';
+        setDateStatus({ type: 'success', text: msg });
+        flashMessage({ type: 'success', text: msg });
+      }
+    } catch (err) {
+      const msg = err.message || 'Failed to save event schedule';
+      setDateStatus({ type: 'error', text: msg });
+      flashMessage({ type: 'error', text: msg });
+    } finally {
+      setDateSaving(false);
+    }
+  };
+
   const save = async () => {
+    if (!settingsLoaded) return;
     const toSave = {
       event_name: settings.event_name,
       event_tagline: settings.event_tagline,
-      event_date: settings.event_date,
+      ...buildDatePayload(),
       event_venue: settings.event_venue,
       hero_headline: settings.hero_headline,
       hero_subheadline: settings.hero_subheadline,
@@ -2024,8 +2147,10 @@ function SettingsTab() {
       contact_address: settings.contact_address,
     };
     const res = await api.put('/admin/settings', toSave);
-    setMessage({ type: 'success', text: res.message || 'Settings saved' });
-    setTimeout(() => setMessage(null), 3000);
+    clearApiCache('/settings');
+    await refreshEventDates();
+    if (res.ok !== false) setDirtyDates(false);
+    flashMessage({ type: res.ok === false ? 'error' : 'success', text: res.message || 'Settings saved' }, 3000);
   };
 
   const update = (key, value) => setSettings({ ...settings, [key]: value });
@@ -2078,8 +2203,122 @@ function SettingsTab() {
   return (
     <div className="space-y-6">
       {message && (
-        <div className="px-4 py-3 rounded-xl text-sm bg-emerald-900/30 border border-emerald-500/40 text-emerald-200">{message.text}</div>
+        <div className={`px-4 py-3 rounded-xl text-sm border ${message.type === 'error'
+          ? 'bg-red-900/30 border-red-500/40 text-red-200'
+          : 'bg-emerald-900/30 border-emerald-500/40 text-emerald-200'
+          }`}>{message.text}</div>
       )}
+
+      {/* Official Event Schedule & Dates */}
+      <div className="glass-card p-6 border border-champagne-500/30">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <div className="flex items-center space-x-3">
+            <span className="text-xl">📅</span>
+            <h2 className="font-display text-xl font-bold text-white">Event Schedule &amp; Dates (IST)</h2>
+          </div>
+          <span className="text-[11px] uppercase tracking-wider font-semibold text-champagne-400">
+            Updates entire website live
+          </span>
+        </div>
+        <p className="text-white/40 text-xs mb-5">
+          Change any milestone date here to automatically update countdowns, Home, Nominate, Vote, FAQ, Tickets, Legal, Navbar, Footer, and Posters. All times are India Standard Time (IST / UTC+5:30).
+        </p>
+
+        {settingsError && (
+          <div className="mb-4 px-4 py-3 rounded-xl text-xs bg-red-900/30 border border-red-500/40 text-red-200">
+            {settingsError} Saving is disabled until current settings finish loading so existing dates are not overwritten.
+          </div>
+        )}
+
+        {scheduleWarnings.length > 0 && (
+          <div className="mb-5 p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs space-y-1">
+            <div className="font-semibold">Schedule note:</div>
+            {scheduleWarnings.map((w) => (
+              <div key={w}>• {w}</div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {scheduleFields.map((field) => {
+            const matched = schedulePreview.milestones.find(
+              (m) =>
+                (field.key === 'nominations_open_date' && m.key === 'nominations_open') ||
+                (field.key === 'voting_open_date' && m.key === 'voting_open') ||
+                (field.key === 'vote_display_off_date' && m.key === 'vote_display_off') ||
+                (field.key === 'nominations_close_date' && m.key === 'nominations_close') ||
+                (field.key === 'voting_close_date' && m.key === 'voting_close') ||
+                (field.key === 'event_date' && m.key === 'event_day')
+            );
+            return (
+              <div key={field.key} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                <label className="block text-sm font-medium text-white mb-1">{field.label}</label>
+                <p className="text-[11px] text-white/40 mb-2.5">{field.hint}</p>
+                <input
+                  type="datetime-local"
+                  disabled={!settingsLoaded}
+                  value={toDatetimeLocal(settings[field.key], DEFAULT_EVENT_DATES[field.key])}
+                  onChange={(e) => updateDate(field, e.target.value)}
+                  className="input-field [color-scheme:dark] disabled:opacity-50"
+                />
+                {matched && (
+                  <div className="mt-2 text-[11px] text-champagne-300/80">
+                    Displays as: <span className="font-semibold">{matched.date}</span> IST
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-5 p-4 rounded-xl bg-black/30 border border-white/10">
+          <div className="text-[11px] uppercase tracking-wider text-champagne-400 font-semibold mb-2">
+            Chronological Timeline Preview
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {schedulePreview.milestones.map((m) => (
+              <div key={m.key} className="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-xs">
+                <span className="text-white/60">{m.t}:</span>{' '}
+                <span className="text-champagne-300 font-semibold">{m.date}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[11px] text-white/40">
+            Note: These dates update all displayed text, countdowns, and posters. Opening/closing submissions, voting, and hiding public vote totals remain controlled by your manual toggles &amp; Event Phase tab.
+          </p>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button onClick={saveSchedule} disabled={!settingsLoaded || dateSaving} className="btn-gold disabled:opacity-50">
+            {!settingsLoaded ? 'Loading...' : dateSaving ? 'Saving Dates...' : 'Save Event Dates'}
+          </button>
+          <button
+            type="button"
+            onClick={resetScheduleToDefaults}
+            disabled={!settingsLoaded || dateSaving}
+            className="btn-outline !py-2.5 !px-4 !text-xs disabled:opacity-50"
+          >
+            Reset to Defaults
+          </button>
+          {dirtyDates && (
+            <span className="text-xs text-amber-300 font-medium">● Unsaved changes</span>
+          )}
+          {dateStatus && (
+            <span
+              className={`text-xs font-medium ${
+                dateStatus.type === 'error'
+                  ? 'text-red-300'
+                  : dateStatus.type === 'info'
+                    ? 'text-sky-300'
+                    : 'text-emerald-300'
+              }`}
+            >
+              {dateStatus.text}
+            </span>
+          )}
+        </div>
+      </div>
+
       <div className="glass-card p-6">
         <h2 className="font-display text-xl font-bold text-white mb-6">Site Content Settings</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2090,10 +2329,6 @@ function SettingsTab() {
           <div>
             <label className="block text-sm text-white/60 mb-2">Event Tagline</label>
             <input type="text" value={settings.event_tagline || ''} onChange={(e) => update('event_tagline', e.target.value)} className="input-field" />
-          </div>
-          <div>
-            <label className="block text-sm text-white/60 mb-2">Event Date & Time</label>
-            <input type="text" value={settings.event_date || ''} onChange={(e) => update('event_date', e.target.value)} className="input-field" placeholder="2026-12-10 18:00:00" />
           </div>
           <div>
             <label className="block text-sm text-white/60 mb-2">Event Venue</label>
@@ -2124,7 +2359,7 @@ function SettingsTab() {
             <input type="text" value={settings.contact_address || ''} onChange={(e) => update('contact_address', e.target.value)} className="input-field" />
           </div>
         </div>
-        <button onClick={save} className="btn-gold mt-6">Save All Settings</button>
+        <button onClick={save} disabled={!settingsLoaded} className="btn-gold mt-6 disabled:opacity-50">Save All Settings</button>
       </div>
 
       {/* Admin Password & Security */}
@@ -3043,12 +3278,14 @@ function PhaseTab() {
     }
   };
 
+  const { fmt } = useEventDates();
+
   const PHASES = [
     {
       id: 'phase_1',
       num: 1,
       title: 'Nominations Open',
-      desc: 'Campaign launch. Hero highlights self-nomination forms. Countdown targets December 05, 2026.',
+      desc: `Campaign launch. Hero highlights self-nomination forms. Countdown targets ${fmt.nomCloseMdyLong}.`,
       cta: 'Nominate Now',
     },
     {
@@ -3068,7 +3305,7 @@ function PhaseTab() {
     {
       id: 'phase_4',
       num: 4,
-      title: 'Event Day (8 March 2027)',
+      title: `Event Day (${fmt.eventDmyLong})`,
       desc: 'Grand Gala day in Hyderabad. Gate QR code scanning, session schedule, and live streams.',
       cta: 'Gate Ticket Pass',
     },

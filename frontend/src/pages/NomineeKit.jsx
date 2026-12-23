@@ -27,8 +27,10 @@ import {
 } from '../lib/posterRenderer';
 import NomineeHtmlPoster from '../components/NomineeHtmlPoster';
 import { exportHtmlPosterToBlob, downloadHtmlPoster } from '../lib/htmlPosterExporter';
+import { useEventDates } from '../lib/eventDates';
 
 export default function NomineeKit() {
+  const { fmt, venue } = useEventDates();
   const [searchParams] = useSearchParams();
   const [nominees, setNominees] = useState([]);
   const [selectedNominee, setSelectedNominee] = useState(null);
@@ -166,12 +168,14 @@ export default function NomineeKit() {
             category,
             sponsors,
             qrImage: qrImg,
+            event: { date: fmt.eventDmyUpper, venue: venue.toUpperCase() },
           }),
           buildPoster(selectedNominee, {
             format: 'story',
             category,
             sponsors,
             qrImage: qrImg,
+            event: { date: fmt.eventDmyUpper, venue: venue.toUpperCase() },
           }),
         ]);
 
@@ -324,6 +328,7 @@ export default function NomineeKit() {
         posterBlob,
         storyBlob,
         qrDataUrl: qrPngData,
+        event: { date: fmt.eventDmyLong, venue },
       });
 
       const url = URL.createObjectURL(blob);
@@ -377,7 +382,7 @@ export default function NomineeKit() {
     { key: 'igpost', icon: '📸', label: 'Instagram Post Caption', kind: 'caption', value: instagramCaption(selectedNominee) },
     { key: 'igstory', icon: '⚡', label: 'Instagram Story Caption', kind: 'caption', value: instagramCaption(selectedNominee) },
     { key: 'whatsapp', icon: '💬', label: 'WhatsApp Poster + Message', kind: 'poster+copy', value: waMessage },
-    { key: 'video', icon: '🎬', label: 'Voting Video / Byte Script', kind: 'caption', value: VIDEO_SCRIPT(selectedNominee) },
+    { key: 'video', icon: '🎬', label: 'Voting Video / Byte Script', kind: 'caption', value: VIDEO_SCRIPT(selectedNominee, fmt.voteCloseMdyShort) },
   ];
 
   return (
@@ -513,8 +518,8 @@ export default function NomineeKit() {
                       sponsors={categorySponsors}
                       qrUrl={qrDataUrlState || qrUrl(selectedNominee)}
                       event={{
-                        date: '8 MARCH 2027',
-                        venue: 'HYDERABAD',
+                        date: fmt.eventDmyUpper,
+                        venue: venue.toUpperCase(),
                       }}
                     />
                   </div>
@@ -577,8 +582,8 @@ export default function NomineeKit() {
                       qrUrl={qrDataUrlState || qrUrl(selectedNominee)}
                       format="story"
                       event={{
-                        date: '8 MARCH 2027',
-                        venue: 'HYDERABAD',
+                        date: fmt.eventDmyUpper,
+                        venue: venue.toUpperCase(),
                       }}
                     />
                   </div>
@@ -776,7 +781,7 @@ export default function NomineeKit() {
               />
               <CopyBlock
                 title="🎬 Voting Video / Byte Script"
-                body={VIDEO_SCRIPT(selectedNominee)}
+                body={VIDEO_SCRIPT(selectedNominee, fmt.voteCloseMdyShort)}
                 copiedKey={copiedKey}
                 copyKey="video"
                 onCopy={copyToClipboard}
@@ -815,7 +820,7 @@ function CopyBlock({ title, body, copiedKey, copyKey, onCopy }) {
   );
 }
 
-function VIDEO_SCRIPT(nominee) {
+function VIDEO_SCRIPT(nominee, voteCloseLabel = '9 April') {
   return [
     `HOOK (0-3s, face to camera, text on screen):`,
     `"I got nominated at the ${EVENT} — and I need 30 seconds of your help."`,
@@ -828,7 +833,7 @@ function VIDEO_SCRIPT(nominee) {
     `"One verified mobile number, one vote per category. It's 100% public and OTP-verified."`,
     ``,
     `CALL TO ACTION (12-18s, point at QR):`,
-    `"Vote for me before 10 December. Scan the QR, share this video, and rally your family."`,
+    `"Vote for me before ${voteCloseLabel}. Scan the QR, share this video, and rally your family."`,
     ``,
     `END FRAME (static):`,
     `${nominee.full_name} · ${nominee.category_name || 'Official Nominee'}`,

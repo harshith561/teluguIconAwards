@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import PageTransition from '../components/PageTransition';
 import { api, getAssetUrl } from '../api';
+import { useEventDates } from '../lib/eventDates';
 
 const TIERS = [
   {
@@ -42,6 +43,7 @@ const TIERS = [
 ];
 
 export default function SponsorsPage() {
+  const { fmt } = useEventDates();
   const [sponsors, setSponsors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -147,7 +149,7 @@ export default function SponsorsPage() {
                 { icon: '⭐', t: 'On Every Nominee Page', d: 'Your brand appears on each nominee profile campaigning within that category.' },
                 { icon: '🗳️', t: 'On the Voting Screen', d: 'Voters see your brand at the moment they cast their vote.' },
                 { icon: '📲', t: 'In Social Posts & Campaigns', d: 'Nominee posters, story templates and campaign assets carry your identity.' },
-                { icon: '🎤', t: 'At the Winner Announcement', d: 'Your brand presents the trophy live on the grand night, 8 March 2027.' },
+                { icon: '🎤', t: 'At the Winner Announcement', d: `Your brand presents the trophy live on the grand night, ${fmt.eventDmyLong}.` },
               ].map((s, i) => (
                 <motion.div
                   key={s.t}
